@@ -1,44 +1,132 @@
 package org.example
 
+
 class SingleLinkedList : CustomList {
+
+    class Node
+    {
+        var value:Int = 0
+        var next:Node? = null
+    }
+
+    var head:Node? = null
 
     private val inner = mutableListOf<Int>()
 
     override val size: Int
-        get() = TODO("Implement this")
+        get() {
+            head?: return 0
+
+            var curr = head
+            var len:Int = 0
+            while (curr != null)
+            {
+                len++
+                curr = curr.next
+            }
+            return len
+        }
 
     override fun add(element: Int) {
-        TODO("Implement this")
+        if (head == null)
+        {
+            head = Node().also {it.value = element}
+        }
+        else
+        {
+            var curr:Node? = head
+            while (curr?.next != null)
+                curr = curr.next
+            curr?.next = Node().also{it.value = element}
+        }
     }
 
     override operator fun set(index: Int, value: Int) {
-        TODO("Implement this")
+        if ((index >= size) || (index < 0))
+            throw IndexOutOfBoundsException()
+
+        var i:Int = 0
+        var curr = head
+        while (i != index && (curr?.next != null))
+        {
+            curr = curr.next
+            i++
+        }
+        curr?.value = value
     }
 
     override fun addFirst(element: Int) {
-        TODO("Implement this")
+        head = Node().also {
+            it.value = element
+            it.next = head
+        }
     }
 
     override operator fun get(index: Int): Int {
-        TODO("Implement this")
+        if ((index >= size) || (index < 0))
+            throw IndexOutOfBoundsException()
+
+        var curr:Node? = head
+        var i = 0
+        while ((i != index) && (curr?.next != null))
+        {
+            curr = curr.next
+            i++
+        }
+
+        return curr?.value ?: throw NullPointerException()
+
     }
 
     override fun indexOf(element: Int): Int {
-        TODO("Implement this")
+
+        var index: Int = 0
+        for (i in this)
+        {
+            if (i == element)
+                return index
+            index++
+        }
+
+        return -1
     }
 
     override fun remove(element: Int): Boolean {
-        TODO("Implement this")
+        var curr:Node? = head
+
+        // check head
+        if (curr?.value == element)
+        {
+            head = curr.next
+            return true
+        }
+
+        var prev:Node? = null
+        while (curr?.value != element && curr?.next != null)
+        {
+            prev = curr
+            curr = curr.next
+        }
+        if (curr?.value == element)
+        {
+            prev?.next = curr.next
+            return true
+        }
+
+        return false
     }
 
     override fun iterator(): Iterator<Int> {
         return object : Iterator<Int> {
+            var cur:Node? = head
             override fun hasNext(): Boolean {
-                TODO("Implement this")
+                return cur != null
             }
 
             override fun next(): Int {
-                TODO("Implement this")
+                val result:Int? = cur?.value
+                cur = cur?.next
+                return result ?: throw IllegalStateException()
             }
         }
     }
