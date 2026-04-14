@@ -114,8 +114,6 @@ class SingleLinkedList : CustomList {
         }
 
         return false
-
-
     }
 
     override fun iterator(): Iterator<Int> {
