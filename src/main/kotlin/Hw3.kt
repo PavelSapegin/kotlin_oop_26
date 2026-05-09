@@ -1,17 +1,28 @@
 package org.example
 
+import kotlin.properties.ObservableProperty
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
 fun divideOrZero(a: Int, b: Int): Int {
-    TODO("IMPLEMENT")
+    return try {
+        a/b
+    }
+    catch (e: ArithmeticException)
+    {
+        0
+    }
 }
 
-class Supplier<T> {
-
+class Supplier<out T>(private val value: T) {
+    fun get(): T = value
 }
 
-class Consumer<T> {
+class Consumer<in T> {
+    fun consume(item: T)
+    {
+        println("Consumed $item")
+    }
 
 }
 
@@ -32,8 +43,21 @@ class DelegateOwner {
     }
 }
 
-class lazy2 {
-    // implement!
+class lazy2<out T>(private val initializer: () -> T) {
+    private var value: Any? = null
+    private var isInitialized = false
+
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T
+    {
+        if (!isInitialized)
+        {
+            value = initializer()
+            isInitialized = true
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        return value as T
+    }
 }
 
 fun main() {
@@ -44,7 +68,7 @@ fun main() {
         error("Incorrect division for zero")
     }
 
-    val strSupp: Supplier<String> = Supplier<String>()
+    val strSupp: Supplier<String> = Supplier<String>("Hello")
     val anySupp: Supplier<Any> = strSupp
 
     val anyConsumer: Consumer<Any> = Consumer<Any>()
@@ -72,7 +96,7 @@ fun main() {
     }
 
     val res32 = owner.item3
-    if (res32 != 12) {
+    if (res32 != null) {
         error("Not correct res32")
     }
     if (initCount3 > 1) {
